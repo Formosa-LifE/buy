@@ -133,6 +133,12 @@
         <span>本團目前已截單，無法新增、修改或取消訂購。如需查帳或回報匯款，請切換至「查帳 / 名單」分頁。</span>
       </div>
 
+      <!-- 已收款鎖定提醒 -->
+      <div id="paidLockedNotice" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs sm:text-sm text-emerald-900 flex items-center gap-2.5">
+        <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-emerald-600"></i>
+        <span>此訂單已完成收款對帳並鎖定，如需修改數量或取消訂購，請直接聯繫主揪處理。</span>
+      </div>
+
       <!-- 商品清單 -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
@@ -180,9 +186,15 @@
               <span class="text-xs font-semibold text-slate-500">個人應付總金額</span>
               <span id="myBillTotal" class="text-lg font-bold text-emerald-700">$0</span>
             </div>
-            <div class="flex items-center justify-between text-xs text-slate-500">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
               <span>取貨狀態</span>
-              <span id="myPickupStatusText" class="font-semibold text-slate-700">未取貨</span>
+              <div class="flex items-center gap-2">
+                <span id="myPickupStatusText" class="font-semibold text-slate-700">未取貨</span>
+                <button id="selfPickupBtn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1">
+                  <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+                  我已取貨
+                </button>
+              </div>
             </div>
           </div>
 
@@ -194,30 +206,54 @@
             <p id="paymentInfoText">--</p>
           </div>
 
-          <!-- 付款回報表單 -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label for="payMethodSelect" class="block text-xs font-semibold text-slate-600 mb-1">付款方式</label>
-              <select id="payMethodSelect" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
-                <option value="銀行轉帳">銀行轉帳</option>
-                <option value="LINE Pay">LINE Pay</option>
-                <option value="現金面交">現金面交</option>
-              </select>
+          <!-- 已回報／已收款確認卡片 -->
+          <div id="paymentSubmittedCard" class="hidden rounded-xl border p-4 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <div id="paymentCardIcon" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div id="paymentCardTitle" class="font-bold text-sm">付款回報已送出，等待主揪對帳</div>
+                <p id="paymentCardDesc" class="text-xs mt-1 leading-relaxed"></p>
+              </div>
             </div>
-            <div>
-              <label for="payLast5Input" class="block text-xs font-semibold text-slate-600 mb-1">帳號後五碼 / 付款說明</label>
-              <input id="payLast5Input" type="text" maxlength="30" placeholder="轉帳請填後五碼，面交可留空" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="closeLiffAfterPayBtn" type="button" class="flex-1 line-green line-green-hover text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                完成並回到 LINE
+              </button>
+              <button id="editPaymentBtn" type="button" class="text-sm font-semibold py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+                修改回報
+              </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button id="submitPaymentBtn" type="button" class="flex-1 line-green line-green-hover text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
-              <i data-lucide="send" class="w-4 h-4"></i>
-              送出付款回報
-            </button>
-            <button id="cancelOrderListBtn" type="button" class="text-sm font-semibold py-2.5 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 transition">
-              取消訂購
-            </button>
+          <!-- 付款回報表單 -->
+          <div id="paymentFormBox" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="payMethodSelect" class="block text-xs font-semibold text-slate-600 mb-1">付款方式</label>
+                <select id="payMethodSelect" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                  <option value="銀行轉帳">銀行轉帳</option>
+                  <option value="現金面交">現金面交</option>
+                </select>
+              </div>
+              <div>
+                <label for="payLast5Input" class="block text-xs font-semibold text-slate-600 mb-1">帳號後五碼 / 付款說明</label>
+                <input id="payLast5Input" type="text" maxlength="30" placeholder="轉帳請填後五碼，面交可留空" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                <p id="savedLast5Hint" class="hidden text-[11px] text-emerald-700 mt-1">已自動帶入上次記錄的帳號後五碼（可直接修改）</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="submitPaymentBtn" type="button" class="flex-1 line-green line-green-hover text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                送出付款回報
+              </button>
+              <button id="cancelOrderListBtn" type="button" class="text-sm font-semibold py-2.5 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 transition">
+                取消訂購
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -381,7 +417,32 @@
     </div>
   </div>
 
-  <!-- ==================== LINE 群組回傳明細預覽視窗 ==================== -->
+  <!-- ==================== 確認已取貨視窗 ==================== -->
+  <div id="pickupModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 fade-in">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="package-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">確認已領取商品？</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            送出後系統會標記為「已取貨」，同步更新至主揪後台與紙本對帳表（若誤按請聯繫主揪協助重設）。
+          </p>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button id="pickupModalCloseBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          先取消
+        </button>
+        <button id="confirmSelfPickupBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">
+          確認我已取貨
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- ==================== LINE 群組回傳明細預覽視窗 ==================== -->
   <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3.5 fade-in max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between">
@@ -432,6 +493,8 @@
     const state = {
       activeTab: 'order',
       adminUnlocked: false,
+      paymentEditing: false,
+      savedPaymentProfile: null,
       adminFilter: 'all',
       isInLineClient: false,
       user: {
@@ -443,7 +506,7 @@
         title: '12月手工蛋捲團購（預覽範例）',
         status: '開放中',
         deadline: '2026/12/28 22:00',
-        paymentInfo: '台新(812) 2888-10-0000000-0 / 現金面交 / LINE Pay',
+        paymentInfo: '台新(812) 2888-10-0000000-0 / 現金面交',
         notice: '預計下週三到貨，統一在辦公室領取。送出或取消訂購都會自動回傳全部訂購者明細到群組！',
         adminPassword: '1234',
         adminLineId: ''
@@ -490,8 +553,9 @@
           items: { 'P02': 3 },
           totalAmount: 840,
           paymentStatus: '已回報',
-          paymentMethod: 'LINE Pay',
-          last5: '已轉帳給主揪',
+          paymentMethod: '現金面交',
+          last5: '已交現金給主揪',
+          paymentReportedAt: '2026/12/21 11:05',
           pickupStatus: '未取貨',
           note: '幫忙分兩袋',
           updatedAt: '2026/12/21 11:02'
@@ -502,6 +566,48 @@
     // ==================== 工具函式 ====================
     function formatMoney(n) {
       return '$' + Number(n || 0).toLocaleString('zh-TW');
+    }
+
+    function parseDeadlineMs(raw) {
+      const str = String(raw || '').trim();
+      if (!str) return null;
+      // 支援 YYYY/MM/DD HH:mm(:ss) 或 YYYY-MM-DD HH:mm(:ss) 或純日期 YYYY/MM/DD
+      const m = str.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (!m) return null;
+      const y = Number(m[1]);
+      const mo = Number(m[2]) - 1;
+      const d = Number(m[3]);
+      const hh = m[4] !== undefined ? Number(m[4]) : 23;
+      const mm = m[5] !== undefined ? Number(m[5]) : 59;
+      const ss = m[6] !== undefined ? Number(m[6]) : 59;
+      // 強制以台灣時間 (UTC+8) 換算 timestamp
+      return Date.UTC(y, mo, d, hh - 8, mm, ss);
+    }
+
+    function isDeadlinePassed() {
+      const ms = parseDeadlineMs(state.settings.deadline);
+      return ms !== null && Date.now() >= ms;
+    }
+
+    function isCampaignClosed() {
+      return state.settings.status !== '開放中' || isDeadlinePassed();
+    }
+
+    function loadLocalPayPref(uid) {
+      if (!uid) return null;
+      try {
+        const raw = localStorage.getItem('line_gb_pay_pref_' + uid);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalPayPref(uid, paymentMethod, last5) {
+      if (!uid || !last5) return;
+      try {
+        localStorage.setItem('line_gb_pay_pref_' + uid, JSON.stringify({ paymentMethod, last5 }));
+      } catch (e) {}
     }
 
     function showToast(msg) {
@@ -654,6 +760,12 @@
       if (data.settings) state.settings = data.settings;
       if (data.products) state.products = data.products;
       if (data.ordersByUser) state.ordersByUser = data.ordersByUser;
+      if (data.savedPaymentProfile) {
+        state.savedPaymentProfile = data.savedPaymentProfile;
+        if (data.savedPaymentProfile.last5) {
+          saveLocalPayPref(state.user.userId, data.savedPaymentProfile.paymentMethod || '銀行轉帳', data.savedPaymentProfile.last5);
+        }
+      }
       syncCartFromMyOrder();
       if (state.settings.adminLineId && state.settings.adminLineId === state.user.userId) {
         state.adminUnlocked = true;
@@ -775,9 +887,10 @@
         avatarEl.textContent = (state.user.displayName || '團')[0];
       }
 
-      const isClosed = state.settings.status !== '開放中';
+      const isClosed = isCampaignClosed();
+      const autoClosed = state.settings.status === '開放中' && isDeadlinePassed();
       const badge = document.getElementById('campaignStatusBadge');
-      badge.textContent = state.settings.status;
+      badge.textContent = autoClosed ? '已截單' : state.settings.status;
       badge.className = isClosed
         ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800'
         : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
@@ -789,12 +902,15 @@
     }
 
     function renderOrderView() {
-      const isClosed = state.settings.status !== '開放中';
+      const isClosed = isCampaignClosed();
       const myOrder = state.ordersByUser[state.user.userId];
       const hasMyOrder = myOrder && myOrder.paymentStatus !== '已取消' && myOrder.totalAmount > 0;
+      const isPaidLocked = hasMyOrder && myOrder.paymentStatus === '已收款';
+      const isOrderLocked = isClosed || isPaidLocked;
 
-      // 截單鎖定條
+      // 截單 / 已收款鎖定條
       document.getElementById('closedNotice').classList.toggle('hidden', !isClosed);
+      document.getElementById('paidLockedNotice').classList.toggle('hidden', isClosed || !isPaidLocked);
 
       // 現有訂單提醒列
       const banner = document.getElementById('myOrderBanner');
@@ -807,7 +923,7 @@
           if (q > 0) parts.push(`${p.name} × ${q}`);
         }
         document.getElementById('myOrderBannerSummary').textContent = parts.join('、');
-        document.getElementById('cancelOrderTopBtn').classList.toggle('hidden', isClosed);
+        document.getElementById('cancelOrderTopBtn').classList.toggle('hidden', isOrderLocked);
       } else {
         banner.classList.add('hidden');
       }
@@ -833,9 +949,9 @@
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-action="dec" data-id="${p.id}" ${isClosed || qty <= 0 ? 'disabled' : ''} class="qty-btn w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed font-bold text-lg transition">−</button>
+              <button type="button" data-action="dec" data-id="${p.id}" ${isOrderLocked || qty <= 0 ? 'disabled' : ''} class="qty-btn w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed font-bold text-lg transition">−</button>
               <span class="w-7 text-center font-bold text-slate-900 text-sm sm:text-base">${qty}</span>
-              <button type="button" data-action="inc" data-id="${p.id}" ${isClosed ? 'disabled' : ''} class="qty-btn w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 hover:bg-emerald-100 disabled:opacity-35 disabled:cursor-not-allowed font-bold text-lg transition">＋</button>
+              <button type="button" data-action="inc" data-id="${p.id}" ${isOrderLocked ? 'disabled' : ''} class="qty-btn w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 hover:bg-emerald-100 disabled:opacity-35 disabled:cursor-not-allowed font-bold text-lg transition">＋</button>
             </div>
           </div>
         `;
@@ -850,6 +966,9 @@
       if (isClosed) {
         submitBtn.disabled = true;
         submitText.textContent = '已截單';
+      } else if (isPaidLocked) {
+        submitBtn.disabled = true;
+        submitText.textContent = '已收款鎖定';
       } else if (count === 0) {
         submitBtn.disabled = true;
         submitText.textContent = hasMyOrder ? '請選數量或點取消' : '請選擇品項';
@@ -857,11 +976,11 @@
         submitBtn.disabled = false;
         submitText.textContent = hasMyOrder ? '更新訂購並回傳群組' : '送出訂購並回傳群組';
       }
-      document.getElementById('orderNoteInput').disabled = isClosed;
+      document.getElementById('orderNoteInput').disabled = isOrderLocked;
     }
 
     function renderListView() {
-      const isClosed = state.settings.status !== '開放中';
+      const isClosed = isCampaignClosed();
       const myOrder = state.ordersByUser[state.user.userId];
       const hasMyOrder = myOrder && myOrder.paymentStatus !== '已取消' && myOrder.totalAmount > 0;
 
@@ -893,12 +1012,66 @@
         }
         document.getElementById('myBillItems').innerHTML = itemRows.join('');
         document.getElementById('myBillTotal').textContent = formatMoney(myOrder.totalAmount);
-        document.getElementById('myPickupStatusText').textContent = myOrder.pickupStatus || '未取貨';
-        if (myOrder.paymentMethod) {
+        const isPickedUp = myOrder.pickupStatus === '已取貨';
+        const pickupTextEl = document.getElementById('myPickupStatusText');
+        pickupTextEl.textContent = isPickedUp ? '✓ 已取貨' : '未取貨';
+        pickupTextEl.className = isPickedUp ? 'font-bold text-blue-700' : 'font-semibold text-slate-700';
+        document.getElementById('selfPickupBtn').classList.toggle('hidden', isPickedUp);
+        const savedPref = state.savedPaymentProfile || loadLocalPayPref(state.user.userId);
+        const hintEl = document.getElementById('savedLast5Hint');
+        if (myOrder.paymentMethod && (myOrder.paymentMethod === '銀行轉帳' || myOrder.paymentMethod === '現金面交')) {
           document.getElementById('payMethodSelect').value = myOrder.paymentMethod;
+        } else if (savedPref && savedPref.paymentMethod) {
+          document.getElementById('payMethodSelect').value = savedPref.paymentMethod;
         }
-        document.getElementById('payLast5Input').value = myOrder.last5 || '';
-        document.getElementById('cancelOrderListBtn').classList.toggle('hidden', isClosed);
+        if (myOrder.last5) {
+          document.getElementById('payLast5Input').value = myOrder.last5;
+          hintEl.classList.add('hidden');
+        } else if (savedPref && savedPref.last5 && document.getElementById('payMethodSelect').value === '銀行轉帳') {
+          document.getElementById('payLast5Input').value = savedPref.last5;
+          hintEl.classList.remove('hidden');
+        } else {
+          document.getElementById('payLast5Input').value = '';
+          hintEl.classList.add('hidden');
+        }
+        document.getElementById('cancelOrderListBtn').classList.toggle('hidden', isClosed || myOrder.paymentStatus === '已收款');
+
+        const isReportedOrPaid = myOrder.paymentStatus === '已回報' || myOrder.paymentStatus === '已收款';
+        const showCard = isReportedOrPaid && !state.paymentEditing;
+        const cardEl = document.getElementById('paymentSubmittedCard');
+        const formEl = document.getElementById('paymentFormBox');
+        cardEl.classList.toggle('hidden', !showCard);
+        formEl.classList.toggle('hidden', showCard);
+
+        if (showCard) {
+          const isPaid = myOrder.paymentStatus === '已收款';
+          cardEl.className = isPaid
+            ? 'rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-3'
+            : 'rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-3';
+          const iconBox = document.getElementById('paymentCardIcon');
+          iconBox.className = isPaid
+            ? 'w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0'
+            : 'w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+          iconBox.innerHTML = isPaid
+            ? '<i data-lucide="check-circle-2" class="w-5 h-5"></i>'
+            : '<i data-lucide="clock" class="w-5 h-5"></i>';
+          document.getElementById('paymentCardTitle').textContent = isPaid
+            ? '主揪已完成收款對帳'
+            : '付款回報已送出，等待主揪確認';
+          document.getElementById('paymentCardTitle').className = isPaid
+            ? 'font-bold text-sm text-emerald-900'
+            : 'font-bold text-sm text-amber-900';
+          const detailParts = [
+            `方式：${myOrder.paymentMethod || '未填寫'}`,
+            myOrder.last5 ? `後五碼／說明：${myOrder.last5}` : '',
+            myOrder.paymentReportedAt ? `回報時間：${myOrder.paymentReportedAt}` : ''
+          ].filter(Boolean);
+          document.getElementById('paymentCardDesc').textContent = detailParts.join(' ｜ ');
+          document.getElementById('paymentCardDesc').className = isPaid
+            ? 'text-xs mt-1 leading-relaxed text-emerald-800'
+            : 'text-xs mt-1 leading-relaxed text-amber-800';
+          document.getElementById('editPaymentBtn').classList.toggle('hidden', isPaid);
+        }
       }
 
       // 全部訂購者名單
@@ -1056,8 +1229,14 @@
 
     // ==================== 核心動作處理 ====================
     async function handleSubmitOrder() {
-      if (state.settings.status !== '開放中') {
-        showToast('本團已截單，無法修改訂單');
+      if (isCampaignClosed()) {
+        showToast(isDeadlinePassed() ? '已超過截單時間，系統已自動截單' : '本團已截單，無法修改訂單');
+        renderAll();
+        return;
+      }
+      const curOrder = state.ordersByUser[state.user.userId];
+      if (curOrder && curOrder.paymentStatus === '已收款') {
+        showToast('此訂單已完成收款對帳，如需異動請聯繫主揪');
         return;
       }
       const { count, total } = calcCartTotals();
@@ -1118,8 +1297,14 @@
 
     async function handleConfirmCancelOrder() {
       document.getElementById('cancelModal').classList.add('hidden');
-      if (state.settings.status !== '開放中') {
-        showToast('本團已截單，無法取消訂購');
+      if (isCampaignClosed()) {
+        showToast(isDeadlinePassed() ? '已超過截單時間，系統已自動截單' : '本團已截單，無法取消訂購');
+        renderAll();
+        return;
+      }
+      const curOrder = state.ordersByUser[state.user.userId];
+      if (curOrder && curOrder.paymentStatus === '已收款') {
+        showToast('此訂單已完成收款對帳，無法自行取消，請聯繫主揪');
         return;
       }
 
@@ -1162,6 +1347,7 @@
         if (IS_DEMO) {
           myOrder.paymentMethod = method;
           myOrder.last5 = last5;
+          myOrder.paymentReportedAt = new Date().toLocaleString('zh-TW', { hour12: false });
           if (myOrder.paymentStatus !== '已收款') {
             myOrder.paymentStatus = '已回報';
           }
@@ -1174,14 +1360,45 @@
           });
           applyServerState(data);
         }
+        if (method === '銀行轉帳' && last5) {
+          state.savedPaymentProfile = { paymentMethod: method, last5 };
+          saveLocalPayPref(state.user.userId, method, last5);
+        }
+        state.paymentEditing = false;
         renderAll();
-        showToast('已送出付款回報，等待主揪對帳！');
+        showToast(method === '銀行轉帳' && last5 ? '已送出付款回報，並記住你的帳號後五碼！' : '已送出付款回報！');
       } catch (err) {
         showToast('回報失敗：' + err.message);
       }
     }
 
-    async function handleAdminOrderToggle(targetUserId, field) {
+    async function handleConfirmSelfPickup() {
+      document.getElementById('pickupModal').classList.add('hidden');
+      const myOrder = state.ordersByUser[state.user.userId];
+      if (!myOrder || myOrder.paymentStatus === '已取消') {
+        showToast('找不到你的有效訂單');
+        return;
+      }
+      if (myOrder.pickupStatus === '已取貨') return;
+
+      try {
+        if (IS_DEMO) {
+          myOrder.pickupStatus = '已取貨';
+        } else {
+          const data = await callGasApi({
+            action: 'markPickedUp',
+            userId: state.user.userId
+          });
+          applyServerState(data);
+        }
+        renderAll();
+        showToast('已標記為「已取貨」，感謝參與團購！');
+      } catch (err) {
+        showToast('標記失敗：' + err.message);
+      }
+    }
+
+        async function handleAdminOrderToggle(targetUserId, field) {
       const order = state.ordersByUser[targetUserId];
       if (!order) return;
 
@@ -1270,6 +1487,35 @@
     document.getElementById('confirmCancelOrderBtn').addEventListener('click', handleConfirmCancelOrder);
 
     document.getElementById('submitPaymentBtn').addEventListener('click', handleSubmitPayment);
+    document.getElementById('selfPickupBtn').addEventListener('click', () => {
+      document.getElementById('pickupModal').classList.remove('hidden');
+    });
+    document.getElementById('pickupModalCloseBtn').addEventListener('click', () => {
+      document.getElementById('pickupModal').classList.add('hidden');
+    });
+    document.getElementById('confirmSelfPickupBtn').addEventListener('click', handleConfirmSelfPickup);
+    document.getElementById('payMethodSelect').addEventListener('change', (e) => {
+      const inputEl = document.getElementById('payLast5Input');
+      const hintEl = document.getElementById('savedLast5Hint');
+      const savedPref = state.savedPaymentProfile || loadLocalPayPref(state.user.userId);
+      if (e.target.value === '銀行轉帳' && !inputEl.value.trim() && savedPref && savedPref.last5) {
+        inputEl.value = savedPref.last5;
+        hintEl.classList.remove('hidden');
+      } else if (e.target.value === '現金面交') {
+        hintEl.classList.add('hidden');
+      }
+    });
+    document.getElementById('editPaymentBtn').addEventListener('click', () => {
+      state.paymentEditing = true;
+      renderListView();
+    });
+    document.getElementById('closeLiffAfterPayBtn').addEventListener('click', () => {
+      if (!IS_DEMO && state.isInLineClient && window.liff) {
+        window.liff.closeWindow();
+      } else {
+        showToast('已完成回報（在 LINE 內開啟時會自動關閉視窗回到群組）');
+      }
+    });
 
     document.getElementById('copyAllSummaryBtn').addEventListener('click', () => {
       copyText(buildFullGroupSummaryText('📋 目前團購名單整理'));
@@ -1329,6 +1575,8 @@
     document.getElementById('demoSwitchBtn').addEventListener('click', () => {
       demoUserIdx = (demoUserIdx + 1) % DEMO_USERS.length;
       state.user = { ...DEMO_USERS[demoUserIdx], pictureUrl: '' };
+      state.paymentEditing = false;
+      state.savedPaymentProfile = null;
       syncCartFromMyOrder();
       renderAll();
       showToast(`已切換模擬團員：${state.user.displayName}`);
